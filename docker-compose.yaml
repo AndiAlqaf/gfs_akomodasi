@@ -8,6 +8,8 @@ services:
     image: mysql:8.0
     container_name: gfs-db
     restart: unless-stopped
+    mem_limit: 450m
+    command: --innodb-buffer-pool-size=128M --max-connections=50
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -16,7 +18,7 @@ services:
     volumes:
       - db_data:/var/lib/mysql
       # Init SQL: akan dijalankan saat pertama kali DB dibuat
-      - ./backend/database/sql_dumps/gfs_akomodasi_new.sql:/docker-entrypoint-initdb.d/01-schema-data.sql:ro
+      # - ./backend/database/sql_dumps/gfs_akomodasi_new.sql:/docker-entrypoint-initdb.d/01-schema-data.sql:ro
     networks:
       - app_net
     healthcheck:
@@ -35,6 +37,7 @@ services:
       dockerfile: Dockerfile
     container_name: gfs-backend
     restart: unless-stopped
+    mem_limit: 250m
     environment:
       # Fail-closed: origin eksplisit, JANGAN pakai '*' di produksi
       APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-https://silaria.online,https://www.silaria.online}
@@ -69,6 +72,7 @@ services:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL}
     container_name: gfs-frontend
     restart: unless-stopped
+    mem_limit: 64m
     depends_on:
       - backend
     networks:
@@ -81,6 +85,7 @@ services:
     image: nginx:alpine
     container_name: gfs-nginx
     restart: unless-stopped
+    mem_limit: 64m
     ports:
       - "80:80"
     volumes:
@@ -98,6 +103,7 @@ services:
     image: phpmyadmin:latest
     container_name: gfs-phpmyadmin
     restart: unless-stopped
+    mem_limit: 128m
     ports:
       - "8081:80"
     environment:
@@ -118,6 +124,7 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: gfs-cloudflared
     restart: unless-stopped
+    mem_limit: 128m
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN}
